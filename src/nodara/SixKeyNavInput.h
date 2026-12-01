@@ -33,4 +33,8 @@ class SixKeyNavInput : public Observable<const InputEvent *>, public concurrency
 
 extern SixKeyNavInput *sixKeyNavInput;
 
+// Swap exchanges Select and Cancel only. Fn combos stay on physical F5.
+bool sixKeyAbSwapped();
+void sixKeySetAbSwapped(bool swapped);
+
 #endif // Nodara

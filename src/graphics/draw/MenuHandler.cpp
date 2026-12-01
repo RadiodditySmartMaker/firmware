@@ -25,6 +25,7 @@
 #ifdef Nodara
 #include "graphics/draw/ChannelMessageRenderer.h"
 #include "graphics/draw/NotificationRenderer.h"
+#include "nodara/SixKeyNavInput.h"
 #endif
 #include "modules/TraceRouteModule.h"
 #include <algorithm>
@@ -1177,7 +1178,19 @@ void menuHandler::channelHistoryMenu()
 
 void menuHandler::systemBaseMenu()
 {
-    enum optionsNumbers { Back, Notifications, ScreenOptions, Bluetooth, WiFiToggle, PowerMenu, Test, enumEnd };
+    enum optionsNumbers {
+        Back,
+        Notifications,
+        ScreenOptions,
+        Bluetooth,
+        WiFiToggle,
+        PowerMenu,
+        Test,
+#ifdef Nodara
+        Switch,
+#endif
+        enumEnd
+    };
     static const char *optionsArray[enumEnd] = {"Back"};
     static int optionsEnumArray[enumEnd] = {Back};
     int options = 1;
@@ -1205,6 +1218,15 @@ void menuHandler::systemBaseMenu()
         optionsArray[options] = "Reboot/Shutdown";
     }
     optionsEnumArray[options++] = PowerMenu;
+
+#ifdef Nodara
+    if (currentResolution == ScreenResolution::UltraLow) {
+        optionsArray[options] = sixKeyAbSwapped() ? "Restore A/B" : "Switch A/B";
+    } else {
+        optionsArray[options] = sixKeyAbSwapped() ? "Restore A/B Keys" : "Switch A/B Keys";
+    }
+    optionsEnumArray[options++] = Switch;
+#endif
 
     if (test_enabled) {
         optionsArray[options] = "Test Menu";
@@ -1235,6 +1257,12 @@ void menuHandler::systemBaseMenu()
         } else if (selected == Bluetooth) {
             menuQueue = BluetoothToggleMenu;
             screen->runNow();
+#ifdef Nodara
+        } else if (selected == Switch) {
+            // Queued: this callback is still inside the system banner, which resetBanner() clears next.
+            showConfirmationBanner(sixKeyAbSwapped() ? "Restore A/B keys?" : "Switch A/B keys?",
+                                   []() { sixKeySetAbSwapped(!sixKeyAbSwapped()); });
+#endif
 #if HAS_WIFI && !defined(ARCH_PORTDUINO)
         } else if (selected == WiFiToggle) {
             menuQueue = WifiToggleMenu;
